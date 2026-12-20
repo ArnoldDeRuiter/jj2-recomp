@@ -1,0 +1,91 @@
+# Decisions
+
+This repository was split from [jj1-recomp](https://github.com/ArnoldDeRuiter/jj1-recomp) on 2026-12-20, where the
+work began; its history stays there.
+
+## 1. Build on pcrecomp, pinned; write our own runtime
+
+[pcrecomp](https://github.com/sp00nznet/pcrecomp) (MIT) lifts 32-bit x86 to C and brings a Windows layer on SDL2
+(`win32hle`). `scripts/decompile.sh` fetches the commit in `versions/pcrecomp.pin`, and `tools/lift.py` drives its
+lifter. Our runtime sits in front of its layer where the games need something else. Lifter fixes go upstream.
+
+## 2. Licences
+
+MIT: the tools, the runtime and everything else here (`LICENSE`). pcrecomp, fetched and not copied, is MIT too, and
+parts of it are compiled into a built game, so its notice goes with any binary.
+
+## 3. No silent fallbacks
+
+A Windows call nobody answers stops the game when it is made, naming it. So does a jump to an address that was not
+lifted.
+
+## 4. The runtime
+
+Battery Check and Jazz Jackrabbit 2 are 32-bit Windows programs on one engine, GRADE, with the Galaxy music library.
+They share `runtime/`, the lift and the comparison; only their data and test scripts differ.
+
+- **pcrecomp's Windows layer is used as it is**, compiled from `third_party/` with warnings off, as a library. Where it
+  falls short our runtime answers first, since the first answer registered for a name wins: time, `waveOut`, the keyboard
+  hook and a few drawing calls for window frames nobody sees. Its clock, its sleeps in `WaitForVerticalBlank` and its
+  answer for unknown addresses are renamed at compile time and replaced. The generated C keeps `-Werror`.
+- **A call nobody answers stops the game when it is made**, naming it. Battery Check imports a network call that
+  pcrecomp lacks; the game starts, and stops only if it ever calls it.
+- **The mixer.** Galaxy copies routines into memory and fills in addresses and shift counts. They are lifted at their
+  original place, with those values read from memory. A jump into memory is matched against the routines: everything but
+  the filled-in bytes must be the same, or the game stops. A single `RET` is an empty mixing stage.
+- **One function body, several entries.** pcrecomp writes a routine out again for each of its entries. The lifter joins
+  them: Battery Check went from 42 MB of C to 9.4, Jazz Jackrabbit 2 from 170 to 26.
+- **The same path on every machine.** The processor is a Pentium MMX, whatever the host is, so the same mixer runs
+  everywhere. DirectSound is absent, also through COM, where JJ2 looks for it, so the games use `waveOut`: one looping
+  buffer the game mixes ahead into.
+- **An 8-bit screen.** `GetSystemPaletteEntries` gives Windows' 20 fixed colours, as Windows does in 8-bit modes. JJ2
+  puts them in its palette, and pcrecomp, which answers as a true-colour screen, left them black.
+- **Settings** the games keep in the registry are saved in `registry.txt` in the save folder.
+- **Time** is virtual in scripted runs, as in [jj1-recomp](https://github.com/ArnoldDeRuiter/jj1-recomp): reading the clock moves it 2 µs, a flip moves it to the
+  next 1/60 s, and timers run on the game's thread when it waits or flips. Asking for a message moves it 10 µs only when
+  there is none: how many messages a window gets depends on the system, not on the game. Live, it is the real clock.
+  The date is the one `--date` and `--time` give, or the start of the run, and moves with that clock, in UTC. The
+  Christmas Chronicles seeds its snow from it.
+- **Drawing stays on the window's thread.** JJ2 starts a thread of its own that waits in `GetMessageA`, and pcrecomp
+  pumps the screen from any thread that waits. With OpenGL that moved the window's context to the other thread and
+  the window stayed black. The runtime puts guarded hooks in place of pcrecomp's pump and GDI hooks after the window
+  opens, so only the window's thread draws.
+  Keys reach the keyboard hook when the game takes them from its messages, as on Windows.
+
+**The reference is Wine.** `tools/winetest/` builds a `winmm.dll` that the original loads instead of Windows' own. It
+compiles `runtime/time.c` and `script.c` unchanged, so both sides run on the same clock and script, and it hooks the
+few other calls in the program's import table. Three things make Wine behave like a PC of the time:
+
+- a virtual desktop, which offers 8-bit screen modes; a bare X server offers only its own, and the game then runs in a
+  window;
+- Direct3D refused, as the runtime has none;
+- the colours taken from what the game asks for, not read back: Wine keeps Windows' own colours in palette slots a
+  full-screen game owns on Windows;
+- no Alt in scripts. On Windows a lone Alt opens the window's menu and the game stands still until the next key; the
+  runtime does not have that menu. The game does not use Alt.
+
+The CPU, Windows version and network the game logs differ; nothing it shows or plays does.
+
+**Other targets.** The games build for every target from the same `runtime/`; each target that runs here
+(Raspberry Pi and the TV under qemu, Windows under Wine, the browser in Chrome) must give the same pictures and sound as
+Ubuntu, byte for byte (`make targets`). What each needed:
+
+- **One kind of function.** A body shared by several entries took its entry as an argument; wasm's tail calls need
+  every lifted function to be `void(void)`. The entry now goes through `g_join_entry`, set by the entry's stub just
+  before it jumps into the body. One thread runs lifted code at a time (pcrecomp's machine lock), so nothing comes
+  between the two.
+- **Windows as host.** pcrecomp's `win32hle/win/` gives the POSIX the layer needs (`mmap` on `VirtualAlloc`). Its
+  shared globals are weak symbols; in Windows objects each file would keep its own copy, so the processor's flags and
+  the import test did not cross between files. They are compiled as `selectany`, which keeps one copy, as MSVC does.
+- **32-bit ARM, the TV.** A guest address is a host address there: the program is position-independent, so it loads
+  high and leaves the games' `0x400000` free. x86 reads 64-bit and floating-point values at any address, and 32-bit
+  ARM faults on unaligned ones, so `machine.h` gives the lift alignment-free versions of those reads on ARM.
+- **The browser.** A guest address is a place in wasm memory, so the program's own data, stack and heap start at
+  16 MB (`GLOBAL_BASE`), above the games' images; without it the game's image and the program's stack overlapped, and
+  only the Christmas Chronicles showed it. Threads get 4 MB of stack: lifted calls nest deeply, and wasm does not stop
+  a stack that overflows.
+- **The Switch** has no `mmap`. The guest's memory is one 320 MB block from the heap, with the games' own
+  reservations kept inside it (`hle_vm_any_hi`); they use under 64 MB. The same block passes the Wine comparison on
+  Ubuntu. It cannot be run here: the Switch is on the owner's hardware checklist.
+- **macOS** builds off the Mac against a stub of the system's `libobjc` (`cmake/targets/macos-stubs/`): pcrecomp's
+  screen asks AppKit for full screen. On a Mac it links the real one.

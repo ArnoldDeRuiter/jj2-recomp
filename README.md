@@ -1,0 +1,64 @@
+# Jazz Jackrabbit 2 recompile pipeline
+
+Turns **your own copy** of Jazz Jackrabbit 2 (Windows, 1999) into C, and compiles that into a native program for Linux,
+Raspberry Pi, Windows, macOS, LG webOS TVs, Switch and the browser. It is the original game code, not a remake.
+Battery Check (1998), a game on the same engine, works the same way.
+
+This repository holds only the tools and the runtime. There is no game data, no executable and no generated C in it.
+It was split from [jj1-recomp](https://github.com/ArnoldDeRuiter/jj1-recomp), which does the same for the first game.
+
+1. `scripts/decompile.sh` checks your copy against known checksums and lifts the program to C in `gen-ID/`.
+2. `scripts/recompile.sh` compiles that with `runtime/`, which plays the part of Windows 98 on SDL2, through
+   [pcrecomp](https://github.com/sp00nznet/pcrecomp)'s Windows layer.
+3. The result reads graphics, levels and music from your copy while you play. Saves and settings go to a folder of its
+   own, never into your copy.
+
+## What you need
+
+### Your own copy of the game
+
+| Game | Program | Folder |
+|---|---|---|
+| Jazz Jackrabbit 2: The Secret Files 1.24 | `Jazz2_NonPlus.exe` | `games/jj2` |
+| Jazz Jackrabbit 2: The Christmas Chronicles 1999, 1.24 | `Jazz2.exe` | `games/jj2-christmas` |
+| Battery Check 1.00 (Dutch) | `Battery.exe` | `games/battery-check` |
+
+Other versions are refused; run `scripts/decompile.sh` without arguments for the accepted checksums. JJ2+ is not
+supported: it patches the running program. `make unpack PACK=DIR` takes the games out of zip files in `DIR`.
+
+### Tools
+
+| For | Install |
+|---|---|
+| Lifting | Bash, Git, Python 3.8 or later with `python3-venv`, and internet the first time: the pinned pcrecomp, and Capstone and pefile at the versions in `tools/requirements.txt`, which go into `work/venv` |
+| Ubuntu, Debian, Raspberry Pi OS | `sudo apt install make cmake gcc git python3 python3-venv libsdl2-dev` |
+| Any other target | Docker: the right compiler comes in a container |
+| Tests | Docker (the original in Wine), Wine and Chrome for the other targets |
+
+## Build and play
+
+    git clone git@github.com:ArnoldDeRuiter/jj2-recomp.git && cd jj2-recomp
+    make unpack PACK=/path/to/zips   # or put the folders in games/ yourself
+    make jj2                         # lift once, build build-jj2/ubuntu/jj2 and play
+
+| Command | Does |
+|---|---|
+| `make jj2`, `make jj2-christmas`, `make battery-check` | lift if needed, build for this machine and play |
+| `make jj2 TARGET=raspberrypi` | build for another machine: `ubuntu raspberrypi windows webos wasm switch macos`; the package is in `build-jj2/TARGET/package/` |
+| `make wine-test` | each game against its original running in Wine, picture by picture and the sound to the byte; about 5 minutes |
+| `make targets` | every target; each one that runs here (Pi and TV under qemu, Windows under Wine, the browser in Chrome) must match Ubuntu; an hour or more |
+
+F11 switches to full screen. The program takes `--headless`, `--script`, `--shots`, `--audio`, `--date` and `--time`
+for tests: [docs/scripts.md](docs/scripts.md).
+
+## Layout
+
+- `runtime/`: the runtime, in front of pcrecomp's Windows layer
+- `tools/lift.py`: the lift; `tools/winetest/`: the original in Wine on the same clock and script
+- `scripts/`: lift, build, unpack, and a web server for the browser build
+- `tests/`: the test scripts and the comparisons
+- `docs/`: [decisions](docs/decisions.md), [census](docs/census.md), [tasks](docs/tasks.md)
+
+## Licence
+
+MIT, see `LICENSE`. pcrecomp is MIT as well.
