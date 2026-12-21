@@ -77,6 +77,8 @@ Ubuntu, byte for byte (`make targets`). What each needed:
 - **Windows as host.** pcrecomp's `win32hle/win/` gives the POSIX the layer needs (`mmap` on `VirtualAlloc`). Its
   shared globals are weak symbols; in Windows objects each file would keep its own copy, so the processor's flags and
   the import test did not cross between files. They are compiled as `selectany`, which keeps one copy, as MSVC does.
+  pcrecomp's overlay only takes paths that start with `/`, so on Windows the games wrote their settings and logs into
+  the game folder; `runtime/windows_paths.c` wraps its two path lookups and sends those writes to the save folder.
 - **32-bit ARM, the TV.** A guest address is a host address there: the program is position-independent, so it loads
   high and leaves the games' `0x400000` free. x86 reads 64-bit and floating-point values at any address, and 32-bit
   ARM faults on unaligned ones, so `machine.h` gives the lift alignment-free versions of those reads on ARM.
