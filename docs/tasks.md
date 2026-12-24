@@ -6,5 +6,8 @@
 - [x] **Every target.** `make targets`: Raspberry Pi, Windows, TV and browser match Ubuntu; Switch and macOS build.
 - [ ] **Real machines**, done by the owner: Raspberry Pi, webOS TV, Switch, a Mac.
 - [x] **Game controllers**, up to four: the games' own joystick support, and keys in the menus (decisions, section 4).
-- [ ] **Network play** in JJ2 is not looked at. Party mode on one machine works.
+- [x] **Network play** in JJ2 over TCP/IP: hosting, joining by address and finding a game on the local network
+  (`make network-test`; decisions, section 4). Windows and Ubuntu play together.
+- [ ] **Internet play.** The game asks a list server of 1998, `list.jazzjackrabbit.com`, for games. Nobody has tried it.
+- [ ] **Network play in the browser**: a page cannot open sockets, so the game starts without a network there.
 - [ ] **CI.** Nothing runs on GitHub yet: it would need a stand-in game, as jj1-recomp has.

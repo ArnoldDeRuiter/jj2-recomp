@@ -9,7 +9,7 @@ docker image inspect jazz-winetest >/dev/null 2>&1 || docker build -t jazz-winet
 docker run --rm --init --network none -v "$here/../..:/repo:ro" -v "$game:/ro:ro" -v "$out:/out" -e WINETEST_SCRIPT="$4" -e WINETEST_DATE="${DATE:-1999-06-15}" -e WINETEST_TIME="${TIME:-12:00:00}" -e PROGRAM="$2" \
   -e LIMIT="${LIMIT:-300}" -e OWNER="$(id -u):$(id -g)" jazz-winetest bash -c '
     cp -r /ro /game; chmod -R u+w /game; mkdir /build; cp /repo/runtime/{time.c,script.c,pad.c,pad.h} /repo/tools/winetest/{hooks.c,machine.h} /build
-    i686-w64-mingw32-gcc -shared -O2 -Wl,--kill-at -static-libgcc -Wall -Werror -D_WINMM_ "-DPROGRAM_FILE=\"$PROGRAM\"" -o /game/winmm.dll /build/*.c -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic -lole32 -luuid -lgdi32 || exit 1
+    i686-w64-mingw32-gcc -shared -O2 -Wl,--kill-at -static-libgcc -Wall -Werror -D_WINMM_ -o /game/winmm.dll /build/*.c -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic -lole32 -luuid -lgdi32 || exit 1
     export WINEDEBUG="${WINEDEBUG:--all}" WINEPREFIX=/prefix WINEARCH=win32 DISPLAY=:9
     Xvfb :9 -screen 0 640x480x24 >/dev/null 2>&1 & sleep 1
     wineboot -i >/out/wine.log 2>&1

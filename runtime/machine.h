@@ -77,6 +77,10 @@ void pad_init(void);
 void pad_pump(void);
 extern const win32hle_shim pad_shims[];
 
+/* net.c: Winsock */
+void net_poll(void);
+extern const win32hle_shim net_shims[];
+
 /* windows.c, gdi.c */
 extern const win32hle_shim windows_shims[], gdi_shims[];
 extern uint32_t g_keyboard_hook;

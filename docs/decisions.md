@@ -72,10 +72,16 @@ The CPU, Windows version and network the game logs differ; nothing it shows or p
 beside the keyboard, so in a level `runtime/pad.c` shows a controller as such a joystick. Their settings take joystick
 button 1 to fire, 2 to jump, 3 for the next weapon and 7 to run; X or the right trigger, A, Y or the right shoulder,
 and B or the left trigger send those, so nothing has to be set up, and the game's own Controls screen can still change
-it. The menus do not read a joystick: there the controller presses keys. Which of the two applies is read from the
-games' own memory: the number of the present mode and whether the pause menu is open. The games look for joysticks
+it. The menus do not read a joystick: there the controller presses keys. Which of the two applies follows from
+the games: they read a joystick only while a level runs, or in their Controls screen to choose a button. The games look for joysticks
 only at the start and as a level begins, so in live play the first is always there, at rest until one is plugged in.
 `make wine-test` plays `tests/ID-pad.txt` with the same controller shown to the original in Wine.
+
+**Network play.** `runtime/net.c` answers Winsock with the host's own sockets. pcrecomp's version could neither accept a
+call nor send the messages the games wait for (somebody calls, the call was answered, the other side left), and has no
+network at all on Windows. A socket's news is posted once and again after the game reacted, as Winsock does. IPX is
+refused, as every Windows since Vista does; the menus offer TCP/IP beside it. Names are looked up on a thread of their
+own, so the game does not stand still. `make network-test` lets one copy host a battle and another join it.
 
 **Other targets.** The games build for every target from the same `runtime/`; each target that runs here
 (Raspberry Pi and the TV under qemu, Windows under Wine, the browser in Chrome) must give the same pictures and sound as

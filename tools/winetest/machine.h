@@ -24,7 +24,6 @@ void script_frame(void);
 void machine_exit(int code);
 
 #define hle_ptr(address) ((void *)(uintptr_t)(address))
-#define MEM32(address) (*(volatile uint32_t *)hle_ptr(address))
 #define hle_ticks_ms() ((uint32_t)(g_now / 1000u))
 #define hle_block_begin() ((void)0)
 #define hle_block_end() ((void)0)

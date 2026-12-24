@@ -78,7 +78,7 @@ set_source_files_properties(${layer}/kernel32.c PROPERTIES COMPILE_DEFINITIONS h
 set_source_files_properties(${layer}/host_lite.c PROPERTIES COMPILE_DEFINITIONS recomp_lookup_manual=pcrecomp_lookup_manual)
 set_source_files_properties(${layer}/ddraw.c PROPERTIES COMPILE_DEFINITIONS nanosleep=clock_vblank_sleep)
 
-add_executable(${id} main.c time.c clock.c sound.c script.c windows.c pad.c pad_host.c copies.c files.c $<TARGET_OBJECTS:gen> $<TARGET_OBJECTS:layer>)
+add_executable(${id} main.c time.c clock.c sound.c script.c windows.c pad.c pad_host.c net.c copies.c files.c $<TARGET_OBJECTS:gen> $<TARGET_OBJECTS:layer>)
 target_include_directories(${id} PRIVATE ${headers})
 target_compile_options(${id} PRIVATE -Wall -Wextra -Werror -O2 -fno-strict-aliasing)
 add_library(gdi OBJECT gdi.c)
@@ -93,6 +93,7 @@ if(JAZZ_TARGET STREQUAL "webos")
   target_link_options(${id} PRIVATE -pie)
 endif()
 if(JAZZ_TARGET STREQUAL "windows")
+  target_link_libraries(${id} PRIVATE ws2_32)
   target_sources(${id} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../cmake/targets/windows.rc windows_paths.c)
   # pcrecomp's overlay needs paths that start with '/': windows_paths.c keeps writes out of the game's folder instead.
   target_link_options(${id} PRIVATE -Wl,--wrap=hle_host_path -Wl,--wrap=hle_host_path_for_write)

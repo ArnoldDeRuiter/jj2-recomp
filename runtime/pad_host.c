@@ -50,13 +50,11 @@ static int there(uint32_t id)
     return pad_scripted() ? id < 2 : g_config.window && !g_config.script && (!id || g_open[id]);
 }
 
-static void j_joyGetPos(void)                  /* (id, JOYINFO *) */
+static void j_joyGetPos(void)                  /* (id, JOYINFO *): only asked whether there is one */
 {
     const uint32_t id = A32(0), info = A32(1);
-    uint32_t x, y, held;
     if (!there(id)) RET(UNPLUGGED, 2);
-    pad_joystick(id, &x, &y, &held);
-    MEM32(info) = x, MEM32(info + 4) = y, MEM32(info + 8) = CENTRE, MEM32(info + 12) = held;
+    MEM32(info) = MEM32(info + 4) = MEM32(info + 8) = CENTRE, MEM32(info + 12) = 0;
     RET(0, 2);
 }
 

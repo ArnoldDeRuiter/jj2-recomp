@@ -46,10 +46,15 @@ supported: it patches the running program. `make unpack PACK=DIR` takes the game
 | `make jj2`, `make jj2-christmas`, `make battery-check` | lift if needed, build for this machine and play |
 | `make jj2 TARGET=raspberrypi` | build for another machine: `ubuntu raspberrypi windows webos wasm switch macos`; the package is in `build-jj2/TARGET/package/` |
 | `make wine-test` | each game against its original running in Wine, picture by picture and the sound to the byte; about 5 minutes |
+| `make network-test` | two copies of Jazz Jackrabbit 2 play each other; about a minute |
 | `make targets` | every target; each one that runs here (Pi and TV under qemu, Windows under Wine, the browser in Chrome) must match Ubuntu; an hour or more |
 
 A game controller works from the start: A jumps, X or the right trigger shoots, B or the left trigger runs, Y takes the
 next weapon and Start pauses. A second controller can be chosen for another player under Controls.
+
+Jazz Jackrabbit 2 plays over a network: Party Mode, Local Network TCP. `--args "-connect ADDRESS"` joins a game at an
+address straight away, and `--args "-server -battle battle1.j2l"` hosts one. A host needs port 10052 open, TCP
+and UDP. This is network code from 1998: play with people you trust, and do not leave a host open to the internet.
 
 F11 switches to full screen. The program takes `--headless`, `--script`, `--shots`, `--audio`, `--date` and `--time`
 for tests: [docs/scripts.md](docs/scripts.md).

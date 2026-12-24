@@ -43,10 +43,8 @@ MMRESULT API timeSetEvent(UINT ms, UINT resolution, LPTIMECALLBACK proc, DWORD_P
 MMRESULT API timeKillEvent(UINT id) { return timer_stop(id) ? 0 : 97; }
 MMRESULT API joyGetPos(UINT id, LPJOYINFO info)
 {
-    uint32_t x, y, held;
     if (id > 1 || !pad_scripted()) return 167;                       /* JOYERR_UNPLUGGED */
-    pad_joystick(id, &x, &y, &held);
-    *info = (JOYINFO){ x, y, 32768, held };
+    *info = (JOYINFO){ 32768, 32768, 32768, 0 };
     return 0;
 }
 MMRESULT API joyGetPosEx(UINT id, LPJOYINFOEX info)

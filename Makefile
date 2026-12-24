@@ -7,7 +7,7 @@ GAMES ?= games
 TARGETS := ubuntu raspberrypi windows webos wasm switch macos
 IDS := battery-check jj2 jj2-christmas
 .DEFAULT_GOAL := help
-.PHONY: help unpack $(IDS) game wine-test targets clean distclean
+.PHONY: help unpack $(IDS) game wine-test network-test targets clean distclean
 
 help:
 	@echo "make unpack              take the games out of the zip files in $(PACK)/ into $(GAMES)/"
@@ -17,6 +17,7 @@ help:
 	@echo "                         each is lifted into gen-ID/ once, built in build-ID/TARGET/ and started"
 	@echo "make ID TARGET=NAME      build for another machine, packaged in build-ID/NAME/package/: $(TARGETS)"
 	@echo "make wine-test           compare each game with its original in Wine (Docker, about 5 minutes)"
+	@echo "make network-test        two copies of Jazz Jackrabbit 2 play each other (Docker, about a minute)"
 	@echo "make targets             build every target; each one that runs here must match ubuntu (an hour or more)"
 	@echo "make clean | distclean   remove the builds | also the lifted code and work/"
 
@@ -36,6 +37,10 @@ wine-test:
 	for id in $(IDS); do \
 	  $(MAKE) --no-print-directory game ID=$$id TARGET=ubuntu ARGS='--headless --script 0:end' && \
 	  for script in $$id $$id-pad; do python3 tests/test_wine.py build-$$id/ubuntu/$$id "$(GAMES)/$$id" tests/$$script.txt || exit 1; done || exit 1; done
+
+network-test:
+	$(MAKE) --no-print-directory game ID=jj2 TARGET=ubuntu ARGS='--headless --script 0:end'
+	python3 tests/test_network.py build-jj2/ubuntu/jj2 "$(GAMES)/jj2"
 
 targets:
 	for id in $(IDS); do \
