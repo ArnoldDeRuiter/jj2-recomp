@@ -27,6 +27,8 @@ def arguments(script, out, sep='/'):
 def command(program, builds, target, game, script, out, work):
     """The command that plays the script on this machine, its environment, or why it cannot."""
     build = os.path.join(builds, target)
+    if not os.path.isdir(build):                         # Docker would make an empty one, owned by root
+        return None, 'is not built'
     if target in QEMU and os.uname().machine != 'aarch64':
         user = f'{os.getuid()}:{os.getgid()}'
         return ['docker', 'run', '--rm', '--network', 'none', '--user', user, '-v', f'{build}:/build:ro', '-v', f'{game}:/game:ro', '-v', f'{out}:/work',
@@ -66,7 +68,7 @@ def main():
     builds, work = os.path.join(ROOT, 'build-' + program), os.path.join(ROOT, 'work', 'targets-' + program)
     with open(os.path.join(ROOT, 'tests', program + '.txt'), encoding='utf-8') as f:
         script = ''.join(line.strip() for line in f if not line.startswith('#'))
-    targets = [t for t in sys.argv[3:] if t != 'ubuntu'] or TARGETS
+    targets = [t for t in sys.argv[3:] or TARGETS if t != 'ubuntu']
     if os.path.isdir(os.path.join(builds, 'ubuntu')):
         reference, why = play(program, builds, 'ubuntu', game, script, work)
     else:                                                # on GitHub another machine played it
