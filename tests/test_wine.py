@@ -9,7 +9,7 @@ import tempfile
 DATE, TIME = '1999-06-15', '12:00:00'
 
 USAGE = '''usage: test_wine.py PROGRAM GAME_DIR SCRIPT_FILE
-  PROGRAM is the build, named by its id in versions/windows-programs.tsv. Needs Docker; nothing leaves this machine.'''
+  PROGRAM is the build, named by its id in versions/windows-programs.tsv, or stand-in. Needs Docker; nothing leaves this machine.'''
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,7 +28,7 @@ def main():
         sys.exit(USAGE)
     program, game, script_file = sys.argv[1:]
     with open(os.path.join(ROOT, 'versions', 'windows-programs.tsv'), encoding='utf-8') as f:
-        exe = {line.split('\t')[2]: line.split('\t')[3] for line in f if not line.startswith('#')}[os.path.basename(program)]
+        exe = {line.split('\t')[2]: line.split('\t')[3] for line in f if not line.startswith('#')}.get(os.path.basename(program), 'stand-in.exe')
     work = tempfile.mkdtemp(prefix='wine-test-')
     ours, theirs = os.path.join(work, 'ours'), os.path.join(work, 'original')
     os.makedirs(os.path.join(ours, 'shots')), os.makedirs(os.path.join(ours, 'save'))

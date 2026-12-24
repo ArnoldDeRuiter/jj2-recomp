@@ -2,6 +2,7 @@
 """Every target has to play a game's test script with the same pictures and sound as Ubuntu, down to the byte.
 
 Usage: test_targets.py ID GAME_DIR [target ...]   builds in build-ID/TARGET, script tests/ID.txt
+Without build-ID/ubuntu, the pictures already in work/targets-ID/ubuntu are the reference.
 Emulators: qemu in the build container, Wine, and Chrome for wasm.
 """
 import filecmp
@@ -66,7 +67,10 @@ def main():
     with open(os.path.join(ROOT, 'tests', program + '.txt'), encoding='utf-8') as f:
         script = ''.join(line.strip() for line in f if not line.startswith('#'))
     targets = [t for t in sys.argv[3:] if t != 'ubuntu'] or TARGETS
-    reference, why = play(program, builds, 'ubuntu', game, script, work)
+    if os.path.isdir(os.path.join(builds, 'ubuntu')):
+        reference, why = play(program, builds, 'ubuntu', game, script, work)
+    else:                                                # on GitHub another machine played it
+        reference, why = os.path.join(work, 'ubuntu'), None
     if not reference:
         sys.exit(f'FAIL ubuntu       {why}')
     files = sorted(n for n in os.listdir(reference) if n.endswith(('.ppm', '.raw')))

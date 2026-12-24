@@ -64,7 +64,8 @@ for tests: [docs/scripts.md](docs/scripts.md).
 - `runtime/`: the runtime, in front of pcrecomp's Windows layer
 - `tools/lift.py`: the lift; `tools/winetest/`: the original in Wine on the same clock and script
 - `scripts/`: lift, build, unpack, and a web server for the browser build
-- `tests/`: the test scripts and the comparisons
+- `tests/`: the test scripts and the comparisons; `tests/stand-in/` is a small Windows program of our own that GitHub plays on every
+  target, since no game goes there
 - `docs/`: [decisions](docs/decisions.md), [census](docs/census.md), [tasks](docs/tasks.md)
 
 ## Licence

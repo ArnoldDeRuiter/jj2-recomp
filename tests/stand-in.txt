@@ -1,0 +1,10 @@
+# The stand-in of tests/stand-in: its box goes right by key and down by joystick, and a button changes its shade.
+200:shot,
+400:right*700,
+500:film*300,
+1300:pad=down*500,
+1500:pad=a*300,
+1550:film*200,
+2000:up*200,
+2300:shot,
+2500:end
