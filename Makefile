@@ -35,7 +35,7 @@ game:
 wine-test:
 	for id in $(IDS); do \
 	  $(MAKE) --no-print-directory game ID=$$id TARGET=ubuntu ARGS='--headless --script 0:end' && \
-	  python3 tests/test_wine.py build-$$id/ubuntu/$$id "$(GAMES)/$$id" tests/$$id.txt || exit 1; done
+	  for script in $$id $$id-pad; do python3 tests/test_wine.py build-$$id/ubuntu/$$id "$(GAMES)/$$id" tests/$$script.txt || exit 1; done || exit 1; done
 
 targets:
 	for id in $(IDS); do \

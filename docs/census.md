@@ -66,4 +66,3 @@ The original runs in Wine 8 in a container without network (`tools/winetest/`): 
 ## Still open
 
 - **Network play** in JJ2 is not looked at. Party mode on one machine is.
-- **Gamepad.** The games ask `joyGetPosEx`; it answers "unplugged" for now.

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "machine.h"
+#include "pad.h"
 
 #define API __declspec(dllexport) WINAPI
 Config g_config;
@@ -40,8 +41,22 @@ MMRESULT API timeSetEvent(UINT ms, UINT resolution, LPTIMECALLBACK proc, DWORD_P
     return timer_start(ms, (uint32_t)(uintptr_t)proc, user, flags & 1);
 }
 MMRESULT API timeKillEvent(UINT id) { return timer_stop(id) ? 0 : 97; }
-MMRESULT API joyGetPos(UINT id, LPJOYINFO info) { (void)id; (void)info; return 167; }
-MMRESULT API joyGetPosEx(UINT id, LPJOYINFOEX info) { (void)id; (void)info; return 167; }
+MMRESULT API joyGetPos(UINT id, LPJOYINFO info)
+{
+    uint32_t x, y, held;
+    if (id > 1 || !pad_scripted()) return 167;                       /* JOYERR_UNPLUGGED */
+    pad_joystick(id, &x, &y, &held);
+    *info = (JOYINFO){ x, y, 32768, held };
+    return 0;
+}
+MMRESULT API joyGetPosEx(UINT id, LPJOYINFOEX info)
+{
+    uint32_t x, y, held;
+    if (id > 1 || !pad_scripted()) return 167;
+    pad_joystick(id, &x, &y, &held);
+    *info = (JOYINFOEX){ info->dwSize, info->dwFlags, x, y, 32768, 32768, 32768, 32768, held, 0, 0xFFFF, 0, 0 };
+    return 0;
+}
 static BOOL WINAPI h_QueryPerformanceFrequency(LARGE_INTEGER *out) { out->QuadPart = 1000000; return TRUE; }
 static BOOL WINAPI h_QueryPerformanceCounter(LARGE_INTEGER *out) { out->QuadPart = (LONGLONG)clock_read(); return TRUE; }
 static void WINAPI h_Sleep(DWORD ms) { clock_sleep(ms); }

@@ -1,0 +1,16 @@
+# Battery Check with a controller: its menu, walking, jumping, shooting, and back to the menu.
+3000:pad=a,
+5000:pad=x,
+7000:pad=a,
+9000:shot,
+9500:pad=right*1500,
+10200:film*300,
+11200:pad=a*400,
+11300:film*300,
+12000:pad=x*400,
+12200:film*300,
+14000:pad=start,
+15000:shot,
+15500:pad=down,
+16000:shot,
+17000:end

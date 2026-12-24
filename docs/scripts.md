@@ -11,6 +11,7 @@ clock's: with a script the clock is virtual, so every run gives the same picture
 | `32000:film*500` | Save every picture for 500 ms |
 | `32000:poke=004A1C20=02` | Write bytes (hex, in memory order) at a 32-bit address |
 | `32000:wait=004A1C20=05` | Hold everything after this item until those bytes are there; fails after a minute |
+| `32000:pad=a*200` | Hold a controller's button: `a b x y lb rb lt rt ls rs back start up down left right`; `pad=2a` is the second controller. `make wine-test` gives the original the same controller |
 | `32000:end` | Stop |
 
 Keys: `enter space esc up down left right ctrl alt shift tab y n p f1 f2 f3 f10 1 2 3 4`. Leave Alt out of tests

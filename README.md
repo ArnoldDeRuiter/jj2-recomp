@@ -48,6 +48,9 @@ supported: it patches the running program. `make unpack PACK=DIR` takes the game
 | `make wine-test` | each game against its original running in Wine, picture by picture and the sound to the byte; about 5 minutes |
 | `make targets` | every target; each one that runs here (Pi and TV under qemu, Windows under Wine, the browser in Chrome) must match Ubuntu; an hour or more |
 
+A game controller works from the start: A jumps, X or the right trigger shoots, B or the left trigger runs, Y takes the
+next weapon and Start pauses. A second controller can be chosen for another player under Controls.
+
 F11 switches to full screen. The program takes `--headless`, `--script`, `--shots`, `--audio`, `--date` and `--time`
 for tests: [docs/scripts.md](docs/scripts.md).
 

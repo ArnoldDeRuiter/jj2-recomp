@@ -1,10 +1,11 @@
 /* Keys, pictures and waits at set times, in the syntax docs/scripts.md describes; addresses here are whole 32-bit ones. */
 #include "machine.h"
+#include "pad.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { RELEASE, PRESS, SHOT, FILM, POKE, WAIT, END };
+enum { RELEASE, PRESS, SHOT, FILM, POKE, WAIT, PAD, END };
 enum { WAIT_LIMIT_US = 60000000 };
 typedef struct { uint64_t at; int kind, order, bytes; uint32_t value; uint8_t data[8]; } Event;
 static Event *g_events;
@@ -76,6 +77,10 @@ void script_init(void)
             e->value = (uint32_t)strtoul(name + 5, &hex, 16);
             for (unsigned byte; e->bytes < 8 && hex + 2 < name + n && sscanf(hex + 1, "%2x", &byte) == 1; hex += 2) e->data[e->bytes++] = (uint8_t)byte;
             if (!e->bytes || hex + 1 != name + n) bad(name);
+        } else if (n > 4 && !memcmp(name, "pad=", 4)) {              /* pad=NAME: a controller's button, held like a key */
+            const int b = pad_named(name + 4, n - 4);
+            if (b < 0) bad(name);
+            add(ms, PAD, (uint32_t)b << 1 | 1u), add(ms + hold, PAD, (uint32_t)b << 1);
         } else { const uint32_t k = key_named(name, n); add(ms, PRESS, k); add(ms + hold, RELEASE, k); }
     }
     if (g_count) qsort(g_events, (size_t)g_count, sizeof *g_events, by_time);
@@ -83,11 +88,13 @@ void script_init(void)
 
 void script_run(void)
 {
+    pad_script_run();
     for (; g_next < g_count && g_events[g_next].at + g_shift <= g_now; g_next++) {
         const Event *e = &g_events[g_next];
         if (e->kind <= PRESS) hle_input_key(e->kind == PRESS, keys[e->value].vk, (uint32_t)keys[e->value].scan & 0x7Fu);
         else if (e->kind == SHOT) g_shots++;
         else if (e->kind == FILM) g_film_until = g_now + e->value * 1000ull;
+        else if (e->kind == PAD) pad_script((int)(e->value >> 1), e->value & 1);
         else if (e->kind == POKE) memcpy(hle_ptr(e->value), e->data, (size_t)e->bytes);
         else if (e->kind == END) machine_exit(0);
         else if (memcmp(hle_ptr(e->value), e->data, (size_t)e->bytes)) {

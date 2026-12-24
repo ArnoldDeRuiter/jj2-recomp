@@ -112,6 +112,7 @@ int main(int argc, char **argv)
     win32hle_register(file_shims);
     win32hle_register(clock_shims);          /* the first answer to a name wins */
     win32hle_register(sound_shims);
+    win32hle_register(pad_shims);
     win32hle_register(windows_shims);
     win32hle_register(gdi_shims);
     recomp_host_init();
@@ -120,6 +121,7 @@ int main(int argc, char **argv)
     if (recomp_host_boot_permissive(program)) return 1;   /* a call nobody answers stops the game when it is made */
     if (hle_screen_open(PROGRAM_TITLE, g_config.fullscreen, !g_config.window)) return 1;
     windows_screen_opened();
+    pad_init();
     g_show = hle_dd_primary_hook;
     hle_dd_primary_hook = shown;
     clock_init();
