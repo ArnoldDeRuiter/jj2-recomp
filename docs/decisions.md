@@ -41,6 +41,8 @@ They share `runtime/`, the lift and the comparison; only their data and test scr
 - **An 8-bit screen.** `GetSystemPaletteEntries` gives Windows' 20 fixed colours, as Windows does in 8-bit modes. JJ2
   puts them in its palette, and pcrecomp, which answers as a true-colour screen, left them black.
 - **Settings** the games keep in the registry are saved in `registry.txt` in the save folder.
+- **Your own copy** is never changed: pcrecomp reads and writes through the save folder, but moved and deleted files in the
+  game folder, so `runtime/files.c` replaces both.
 - **Time** is virtual in scripted runs, as in [jj1-recomp](https://github.com/ArnoldDeRuiter/jj1-recomp): reading the clock moves it 2 µs, a flip moves it to the
   next 1/60 s, and timers run on the game's thread when it waits or flips. Asking for a message moves it 10 µs only when
   there is none: how many messages a window gets depends on the system, not on the game. Live, it is the real clock.

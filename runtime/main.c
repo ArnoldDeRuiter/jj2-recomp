@@ -3,6 +3,7 @@
 #include "machine.h"
 #include "host.h"
 #include "program.h"
+#include "files.h"
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -108,6 +109,7 @@ int main(int argc, char **argv)
     hle_set_overlay(g_config.game_dir, g_config.save_dir);
     snprintf(registry, sizeof registry, "%s/registry.txt", g_config.save_dir);
     hle_reg_load(registry);                  /* the settings the game keeps in the registry, saved on every change */
+    win32hle_register(file_shims);
     win32hle_register(clock_shims);          /* the first answer to a name wins */
     win32hle_register(sound_shims);
     win32hle_register(windows_shims);
