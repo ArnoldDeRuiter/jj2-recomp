@@ -117,9 +117,12 @@ elseif(JAZZ_TARGET STREQUAL "switch")
   nx_generate_nacp(OUTPUT ${id}.nacp NAME "${PROGRAM_TITLE}" AUTHOR "recompiled from your own copy" VERSION "1.0")
   nx_create_nro(${id} NACP ${id}.nacp)
 elseif(JAZZ_TARGET STREQUAL "wasm")
-  # The game's image sits at its own address in wasm memory: everything of the program's own starts above 16 MB.
-  target_link_options(${id} PRIVATE -sPTHREAD_POOL_SIZE=4 -sINITIAL_MEMORY=512MB -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDEFAULT_PTHREAD_STACK_SIZE=4MB -sGLOBAL_BASE=16777216 -sEXIT_RUNTIME=1
-    -sMODULARIZE=1 -sEXPORT_NAME=createJazz -sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain -sINVOKE_RUN=0 -sENVIRONMENT=web,worker -lidbfs.js)
+  target_sources(${id} PRIVATE net_page.c)
+  target_link_options(${id} PRIVATE "SHELL:--js-library ${CMAKE_CURRENT_SOURCE_DIR}/net_page.js")
+  set_property(TARGET ${id} APPEND PROPERTY LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/net_page.js)
+  # The game's image sits at its own address in wasm memory: everything of the program's own starts above 16 MB. It runs in a worker, as it never returns to the page.
+  target_link_options(${id} PRIVATE -sPTHREAD_POOL_SIZE=6 -sINITIAL_MEMORY=512MB -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDEFAULT_PTHREAD_STACK_SIZE=4MB -sGLOBAL_BASE=16777216 -sEXIT_RUNTIME=1
+    -sPROXY_TO_PTHREAD=1 -sMODULARIZE=1 -sEXPORT_NAME=createJazz -sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain -sINVOKE_RUN=0 -sENVIRONMENT=web,worker -lidbfs.js)
   set_target_properties(${id} PROPERTIES OUTPUT_NAME jazz)          # the page loads jazz.js
   file(STRINGS ${GEN_DIR}/include/program.h line REGEX "#define PROGRAM_FILE ")
   string(REGEX REPLACE ".*\"(.*)\".*" "\\1" PROGRAM_FILE "${line}")

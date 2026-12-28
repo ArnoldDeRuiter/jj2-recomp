@@ -5,6 +5,9 @@
 #include "program.h"
 #include "files.h"
 #include <SDL.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,6 +60,9 @@ _Noreturn void machine_exit(int code)
     sound_end();
     fprintf(stderr, "exit %d at %.3f s\n", code, (double)g_now / 1e6);
     fflush(NULL);
+#ifdef __EMSCRIPTEN__
+    emscripten_force_exit(code);               /* from the game's worker, _exit would leave the page waiting */
+#endif
     _exit(code);
 }
 

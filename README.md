@@ -46,7 +46,8 @@ supported: it patches the running program. `make unpack PACK=DIR` takes the game
 | `make jj2`, `make jj2-christmas`, `make battery-check` | lift if needed, build for this machine and play |
 | `make jj2 TARGET=raspberrypi` | build for another machine: `ubuntu raspberrypi windows webos wasm switch macos`; the package is in `build-jj2/TARGET/package/` |
 | `make wine-test` | each game against its original running in Wine, picture by picture and the sound to the byte; about 5 minutes |
-| `make network-test` | two copies of Jazz Jackrabbit 2 play each other; about a minute |
+| `make network-test` | two copies of Jazz Jackrabbit 2 play each other, by address and through a list server; about 2 minutes |
+| `make browser-network-test` | a copy in Chrome plays with one outside it; about a minute |
 | `make targets` | every target; each one that runs here (Pi and TV under qemu, Windows under Wine, the browser in Chrome) must match Ubuntu; an hour or more |
 
 A game controller works from the start: A jumps, X or the right trigger shoots, B or the left trigger runs, Y takes the
@@ -55,6 +56,14 @@ next weapon and Start pauses. A second controller can be chosen for another play
 Jazz Jackrabbit 2 plays over a network: Party Mode, Local Network TCP. `--args "-connect ADDRESS"` joins a game at an
 address straight away, and `--args "-server -battle battle1.j2l"` hosts one. A host needs port 10052 open, TCP
 and UDP. This is network code from 1998: play with people you trust, and do not leave a host open to the internet.
+
+Internet Play asks a list server which games are open. The game knows three addresses of 1998, `list.jazzjackrabbit.com` first;
+whether anything answers there today is untried. `tests/list_server.py ADDRESS` is a small list server for your own network. The
+game asks yours first if `registry.txt` in its save folder has this line (for the Christmas Chronicles, the name of its own lines):
+
+    HKEY_LOCAL_MACHINE\Software\Epic MegaGames\Jazz Jackrabbit 2 Special Edition\1.24\List Servers\000=sz:ADDRESS
+
+In the browser all of this works too while the page comes from `scripts/serve.py`, which opens the connections for it.
 
 F11 switches to full screen. The program takes `--headless`, `--script`, `--shots`, `--audio`, `--date` and `--time`
 for tests: [docs/scripts.md](docs/scripts.md).

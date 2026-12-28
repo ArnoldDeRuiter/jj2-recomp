@@ -2,6 +2,10 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#elif defined(__EMSCRIPTEN__)
+#include <arpa/inet.h>
+#include <unistd.h>
+#include "net_page.h"
 #else
 #include <arpa/inet.h>
 #include <errno.h>
@@ -15,6 +19,7 @@
 #ifdef __SWITCH__
 #include <switch.h>
 #endif
+#include <SDL.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +29,7 @@
 /* A socket is a small number to the game: its place in the table, from 0x1000 as pcrecomp counts too. */
 enum { FIRST = 0x1000, SOCKETS = 256, NONE = -1, EV_READ = 1, EV_WRITE = 2, EV_ACCEPT = 8, EV_CONNECT = 16, EV_CLOSE = 32 };
 enum { WOULD_BLOCK = 10035, NOT_SOCKET = 10038, NO_FAMILY = 10047, NO_BUFFERS = 10055, NOT_READY = 10091, NO_HOST = 11001 };
-typedef struct { int used, connecting, connected; intptr_t host; uint32_t window, message, wants, told; } Socket;
+typedef struct { int used, connecting, connected; intptr_t host; uint32_t window, message, wants, told, read_told; } Socket;
 static Socket g_socket[SOCKETS];
 static uint32_t g_error;
 
@@ -33,6 +38,10 @@ static uint32_t last_error(void) { return (uint32_t)WSAGetLastError(); }
 static void unblock(intptr_t s) { u_long on = 1; ioctlsocket((SOCKET)s, (long)FIONBIO, &on); }
 #define close closesocket
 #define poll WSAPoll
+#define QUIET 0
+#elif defined(__EMSCRIPTEN__)
+static uint32_t last_error(void) { return page_error(); }
+static void unblock(intptr_t s) { (void)s; }
 #define QUIET 0
 #else
 static uint32_t last_error(void)
@@ -100,7 +109,7 @@ static void n_WSAStartup(void)               /* (version, &WSADATA) */
 {
     const uint32_t data = A32(1);
 #if defined(__EMSCRIPTEN__)
-    RET(NOT_READY, 2);                       /* a page cannot open sockets: the game goes on without */
+    if (!page_net_ready()) RET(NOT_READY, 2);          /* a page cannot open sockets: scripts/serve.py does; elsewhere the game goes on without */
 #elif defined(_WIN32)
     WSADATA own;
     if (WSAStartup(0x202, &own)) RET(NOT_READY, 2);
@@ -256,6 +265,7 @@ static void notify(Socket *s, uint32_t event, uint32_t error)
 {
     if (!(s->wants & event) || s->told & event) return;
     s->told |= event;
+    if (event == EV_READ) s->read_told = SDL_GetTicks();
     hle_post_message(s->window, s->message, FIRST + (uint32_t)(s - g_socket), event | error << 16);
 }
 
@@ -269,10 +279,14 @@ static pthread_mutex_t g_lookup_lock = PTHREAD_MUTEX_INITIALIZER;
 static void *look_up(void *at)
 {
     Lookup *l = at;
+#ifdef __EMSCRIPTEN__
+    const uint32_t address = page_lookup((int)(l - g_lookup) + 1, l->name);
+#else
     struct addrinfo want = { .ai_family = AF_INET }, *found = NULL;
     uint32_t address = 0;
     if (!getaddrinfo(l->name, NULL, &want, &found) && found) memcpy(&address, &((struct sockaddr_in *)found->ai_addr)->sin_addr, 4);
     if (found) freeaddrinfo(found);
+#endif
     pthread_mutex_lock(&g_lookup_lock);
     l->address = address, l->state = FOUND;
     pthread_mutex_unlock(&g_lookup_lock);
@@ -331,6 +345,8 @@ void net_poll(void)
     for (int i = 0; i < SOCKETS; i++) {
         Socket *s = &g_socket[i];
         if (!s->used || !s->wants) continue;
+        /* The game's network thread passes over news of a connection its main thread has not listed yet: say it again. */
+        if (s->told & EV_READ && SDL_GetTicks() - s->read_told > 100) s->told &= ~(uint32_t)EV_READ;
         const uint32_t open = s->wants & ~s->told;
         struct pollfd p = { .fd = s->host, .events = POLLIN };
         if (s->connecting || open & EV_WRITE) p.events |= POLLOUT;
@@ -341,7 +357,7 @@ void net_poll(void)
             if (!(p.revents & (POLLOUT | POLLERR | POLLHUP))) continue;
             getsockopt((int)s->host, SOL_SOCKET, SO_ERROR, (void *)&error, &length);
             s->connecting = 0, s->connected = !error;
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
             if (error) errno = error, error = (int)last_error();
 #endif
             notify(s, EV_CONNECT, (uint32_t)error);

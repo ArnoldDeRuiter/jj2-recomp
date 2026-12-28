@@ -83,6 +83,20 @@ network at all on Windows. A socket's news is posted once and again after the ga
 refused, as every Windows since Vista does; the menus offer TCP/IP beside it. Names are looked up on a thread of their
 own, so the game does not stand still. `make network-test` lets one copy host a battle and another join it.
 
+**Internet Play** works by a list server. A host connects to port 10054 and sends 42 bytes: its port (low byte first, as
+everywhere here), its name in 33 bytes, players, most players, the kind of game and the version; two bytes follow whenever
+the players change, and it is listed while it stays connected. A player connects to port 10053 and gets entries of a length
+byte, the address backwards, the port and the name. `tests/list_server.py` does this; the test runs the games unchanged in a
+container where the names of 1998 lead to it. The game's network thread ignores data for a connection its main thread has
+not listed yet, and Winsock tells of data only once: a list server that answered within milliseconds was never heard, three
+times out of three. `net.c` tells again after 100 ms.
+
+**In a page** there are no sockets. `runtime/net_page.c` offers the few calls `net.c` uses and sends them over one WebSocket to
+`scripts/serve.py`, which opens the real ones. It does so only for the page it serves itself (it checks `Origin` and `Host`), as any
+site can reach a server on this machine. What arrives is noted in the game's memory, so asking for news costs nothing. The
+relay leaves TCP's bundling of small messages on, as the other targets do: with it off, two messages reached the guest in one
+piece and the 1998 code never answered.
+
 **Other targets.** The games build for every target from the same `runtime/`; each target that runs here
 (Raspberry Pi and the TV under qemu, Windows under Wine, the browser in Chrome) must give the same pictures and sound as
 Ubuntu, byte for byte (`make targets`). What each needed:
@@ -103,6 +117,8 @@ Ubuntu, byte for byte (`make targets`). What each needed:
   16 MB (`GLOBAL_BASE`), above the games' images; without it the game's image and the program's stack overlapped, and
   only the Christmas Chronicles showed it. Threads get 4 MB of stack: lifted calls nest deeply, and wasm does not stop
   a stack that overflows.
+- **The page stays free.** The game ran on the page's own thread and never returns, so a page with a picture hung; the tests
+  had only used `--headless`. It now runs in a worker (`PROXY_TO_PTHREAD`), as in jj3-recomp.
 - **The Switch** has no `mmap`. The guest's memory is one 320 MB block from the heap, with the games' own
   reservations kept inside it (`hle_vm_any_hi`); they use under 64 MB. The same block passes the Wine comparison on
   Ubuntu. It cannot be run here: the Switch is on the owner's hardware checklist.

@@ -26,7 +26,7 @@ class Page:
         # Chrome reads commands from descriptor 3 and answers on 4.
         self.chrome = subprocess.Popen(
             ['sh', '-c', f'exec "$@" 3<&{to_chrome} 4>&{from_chrome}', 'sh', chrome, '--headless=new', '--remote-debugging-pipe', '--no-first-run',
-             '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--window-size=1280,800', '--user-data-dir=' + self.profile, 'about:blank'],
+             *os.environ.get('CHROME_FLAGS', '').split(), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--window-size=1280,800', '--user-data-dir=' + self.profile, 'about:blank'],
             pass_fds=(to_chrome, from_chrome), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.close(to_chrome)
         os.close(from_chrome)
@@ -83,6 +83,14 @@ class Page:
         self.call('DOM.setFileInputFiles', files=[game], objectId=node)
         self.wait('!document.getElementById("play").hidden', 60)
 
+    def fetch(self, there, folder):
+        """Copy the files, not the folders, of one of the page's folders."""
+        for name in self.js(f'jazzPage.FS.readdir("{there}").filter(n => jazzPage.FS.isFile(jazzPage.FS.stat("{there}/" + n).mode))'):
+            data = self.js('new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result.split(",")[1]);'
+                           f' r.readAsDataURL(new Blob([jazzPage.FS.readFile({json.dumps(there + "/" + name)})])); }})')
+            with open(os.path.join(folder, os.path.basename(name)), 'wb') as f:
+                f.write(base64.b64decode(data or ''))
+
     def close(self):
         self.chrome.terminate()
         self.chrome.wait()
@@ -100,13 +108,9 @@ def play(folder, game, out, args):
         page.js('["/jazz/out", "/jazz/out/save"].forEach(d => jazzPage.FS.mkdir(d))')
         page.js(f'setTimeout(() => jazzPage.start([...{json.dumps(args)}, jazzPage.GAME]), 0)')
         page.wait('window.jazzExit !== undefined', 600)
-        for name in page.js('jazzPage.FS.readdir("/jazz/out").filter(n => n.includes("."))'):
-            if name in ('.', '..'):
-                continue
-            data = page.js('new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result.split(",")[1]);'
-                           f' r.readAsDataURL(new Blob([jazzPage.FS.readFile("/jazz/out/{os.path.basename(name)}")])); }})')
-            with open(os.path.join(out, os.path.basename(name)), 'wb') as f:
-                f.write(base64.b64decode(data or ''))
+        page.fetch('/jazz/out', out)
+        os.makedirs(os.path.join(out, 'save'), exist_ok=True)
+        page.fetch('/jazz/out/save', os.path.join(out, 'save'))
         code = page.js('window.jazzExit')
         return (out, None) if code == 0 else (None, f'stopped with {code}: {page.log[-5:]}')
     except (RuntimeError, TimeoutError) as e:
