@@ -108,3 +108,6 @@ Ubuntu, byte for byte (`make targets`). What each needed:
   Ubuntu. It cannot be run here: the Switch is on the owner's hardware checklist.
 - **macOS** builds off the Mac against a stub of the system's `libobjc` (`cmake/targets/macos-stubs/`): pcrecomp's
   screen asks AppKit for full screen. On a Mac it links the real one.
+- **X11 screens smaller than the window.** The games open a 1280x960 window. SDL fences the mouse in on X11 with
+  XFixes barriers, and one past the screen's edge is a BadValue that ended the program at once on a 1280x800 screen.
+  `runtime/mouse.c` leaves the rectangle out there; the window's grab still holds the mouse.
