@@ -108,6 +108,13 @@ Ubuntu, byte for byte (`make targets`). What each needed:
   Ubuntu. It cannot be run here: the Switch is on the owner's hardware checklist.
 - **macOS** builds off the Mac against a stub of the system's `libobjc` (`cmake/targets/macos-stubs/`): pcrecomp's
   screen asks AppKit for full screen. On a Mac it links the real one.
+- **Speed.** pcrecomp has switches, now on for every target (`runtime/CMakeLists.txt`), that keep the x86's registers in
+  a function's own variables between calls. The guest's memory starts at a fixed address on 64-bit Linux and at 0 in
+  32-bit programs; Windows, macOS and the Switch keep the address in a variable, as a fixed one might be taken there.
+  The JJ2 test script, 220 seconds of the game, went from about 21 to 17 seconds of processor time on a laptop.
+  `RECOMP_X87_LOCAL` stays off: it needs the floating-point slots written as `_ST(i)`, which `tools/lift.py` does not do,
+  and without that the games lose their pictures. With them written so it saved another 3 to 10%, not worth lifting every
+  game again.
 - **X11 screens smaller than the window.** The games open a 1280x960 window. SDL fences the mouse in on X11 with
   XFixes barriers, and one past the screen's edge is a BadValue that ended the program at once on a 1280x800 screen.
   `runtime/mouse.c` leaves the rectangle out there; the window's grab still holds the mouse.
