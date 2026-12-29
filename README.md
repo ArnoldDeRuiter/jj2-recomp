@@ -80,6 +80,20 @@ for tests: [docs/scripts.md](docs/scripts.md).
   target, since no game goes there
 - `docs/`: [menus](docs/menus.md), [decisions](docs/decisions.md), [census](docs/census.md), [tasks](docs/tasks.md)
 
+## LG webOS TV
+
+Copy your game to a USB stick as the folder `jazz/jj2`. Saves go to `jazz/saves/` on the stick, or to the TV if the stick can't be written to.
+
+### If the app doesn't see the stick
+
+webOS runs each app in a closed-off folder of its own (a jail), `/var/palm/jail/org.jazzrecompiled.jj2`. A stick that was plugged in
+after that folder was set up is empty for the app. On a rooted TV, start the app once, close it, run this over SSH as root, and start it again:
+
+    for m in /tmp/usb/*/*; do mkdir -p "/var/palm/jail/org.jazzrecompiled.jj2$m" && mount --bind "$m" "/var/palm/jail/org.jazzrecompiled.jj2$m"; done
+
+It lasts until the TV restarts or the stick is unplugged. Every app needs it for its own folder. To keep it, put it in a script in
+`/var/lib/webosbrew/init.d/` that repeats it when a stick appears. This works for RetroArch on an LG G5; with this app it isn't tried yet.
+
 ## Licence
 
 MIT, see `LICENSE`. pcrecomp is MIT as well.
