@@ -93,6 +93,8 @@ Copy your game to a USB stick as the folder `jazz/jj2`. Saves go to `jazz/saves/
 
 Remote: arrows, OK chooses, channel up jumps, channel down shoots, and Back and Home leave the game. A gamepad is much better.
 
+The package needs a TV with a 64-bit ARM processor. For an older one, add `-DWEBOS_CPU=cortex-a9` to the `scripts/recompile.sh webos` command.
+
 ### If the app doesn't see the stick
 
 webOS runs each app in a closed-off folder of its own (a jail), `/var/palm/jail/org.jazzrecompiled.jj2`. A stick that was plugged in

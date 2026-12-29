@@ -149,3 +149,9 @@ Ubuntu, byte for byte (`make targets`). What each needed:
 - **X11 screens smaller than the window.** The games open a 1280x960 window. SDL fences the mouse in on X11 with
   XFixes barriers, and one past the screen's edge is a BadValue that ended the program at once on a 1280x800 screen.
   `runtime/mouse.c` leaves the rectangle out there; the window's grab still holds the mouse.
+- **Looking for messages.** `next_message` in pcrecomp's `user32.c` walks through all 2048 windows there can be, 1.7 MB, each time the
+  game asks for a message, some 2600 times a second. That was 63% of the processor time of the JJ2 test script. The build now
+  compiles a copy of that file with room for 256 windows; the checkout stays as it is. On a laptop the script went from 20.4 to
+  9.4 seconds of processor time, with the same pictures and sound.
+- **The TV's processor.** The webOS toolchain builds for a Cortex-A9 unless told otherwise. `cmake/targets/webos.cmake` asks for a
+  Cortex-A53, which the 64-bit TVs all are or can do; `-DWEBOS_CPU=cortex-a9` gives the old build.
