@@ -91,6 +91,8 @@ for tests: [docs/scripts.md](docs/scripts.md).
 
 Copy your game to a USB stick as the folder `jazz/jj2`. Saves go to `jazz/saves/` on the stick, or to the TV if the stick can't be written to.
 
+Remote: arrows, OK chooses, channel up jumps, channel down shoots, and Back and Home leave the game. A gamepad is much better.
+
 ### If the app doesn't see the stick
 
 webOS runs each app in a closed-off folder of its own (a jail), `/var/palm/jail/org.jazzrecompiled.jj2`. A stick that was plugged in

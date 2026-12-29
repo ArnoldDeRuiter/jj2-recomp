@@ -112,6 +112,14 @@ int menu_key(unsigned vk, int down)
 /* The window's keys come as SDL's: those the menu knows, as Windows' codes; any other is only kept from the game while it is open. */
 static int window_key(int scancode, int down)
 {
+#ifdef TARGET_WEBOS
+    static const struct { int scancode; uint8_t vk, scan; } remote[] = { { 480, 0x11, 0x1D }, { 481, 0x20, 0x39 } };     /* channel up jumps (Ctrl), channel down shoots (Space) */
+    for (size_t k = 0; k < sizeof remote / sizeof *remote; k++) {
+        if (remote[k].scancode != scancode) continue;
+        if (!menu_key(remote[k].vk, down)) hle_input_key(down, remote[k].vk, remote[k].scan);
+        return 1;
+    }
+#endif
     static const struct { int scancode; unsigned vk; } keys[] = { { SDL_SCANCODE_F8, VK_F8_KEY }, { SDL_SCANCODE_ESCAPE, VK_ESC }, { SDL_SCANCODE_UP, VK_UP_KEY }, { SDL_SCANCODE_DOWN, VK_DOWN_KEY },
             { SDL_SCANCODE_LEFT, VK_LEFT_KEY }, { SDL_SCANCODE_RIGHT, VK_RIGHT_KEY }, { SDL_SCANCODE_RETURN, VK_ENTER }, { SDL_SCANCODE_KP_ENTER, VK_ENTER }, { SDL_SCANCODE_SPACE, VK_SPACEBAR },
             { SDL_SCANCODE_BACKSPACE, VK_BACK_KEY }, { SDL_SCANCODE_PAGEUP, VK_PAGE_UP }, { SDL_SCANCODE_PAGEDOWN, VK_PAGE_DOWN } };
