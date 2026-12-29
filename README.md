@@ -57,8 +57,8 @@ Jazz Jackrabbit 2 plays over a network: Party Mode, Local Network TCP. `--args "
 address straight away, and `--args "-server -battle battle1.j2l"` hosts one. A host needs port 10052 open, TCP
 and UDP. This is network code from 1998: play with people you trust, and do not leave a host open to the internet.
 
-Internet Play asks a list server which games are open. The game knows three addresses of 1998, `list.jazzjackrabbit.com` first;
-whether anything answers there today is untried. `tests/list_server.py ADDRESS` is a small list server for your own network. The
+Internet Play asks a list server which games are open. The game knows three addresses of 1998, `list.jazzjackrabbit.com` first,
+which still answered in December 2026. `tests/list_server.py ADDRESS` is a small list server for your own network. The
 game asks yours first if `registry.txt` in its save folder has this line (for the Christmas Chronicles, the name of its own lines):
 
     HKEY_LOCAL_MACHINE\Software\Epic MegaGames\Jazz Jackrabbit 2 Special Edition\1.24\List Servers\000=sz:ADDRESS

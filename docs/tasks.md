@@ -9,6 +9,6 @@
 - [x] **Network play** in JJ2 over TCP/IP: hosting, joining by address and finding a game on the local network
   (`make network-test`; decisions, section 4). Windows and Ubuntu play together.
 - [x] **Internet play** through a list server of our own (`tests/list_server.py`, `make network-test`).
-- [ ] **The real list server**, `list.jazzjackrabbit.com`: nobody has tried whether it answers a game of 1998.
+- [x] **The real list server**, `list.jazzjackrabbit.com`, still answers (2026-12-29): the game shows its list. Joining a game found there is not tried.
 - [x] **Network play in the browser**, through `scripts/serve.py` (`make browser-network-test`).
 - [x] **CI.** GitHub lifts, builds and plays a stand-in of our own on every target (`tests/stand-in`).

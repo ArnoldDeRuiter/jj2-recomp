@@ -65,4 +65,4 @@ The original runs in Wine 8 in a container without network (`tools/winetest/`): 
 
 ## Still open
 
-- **The real list server** of Internet Play is not tried. Play on a local network, and through a list server of our own, works.
+- **Joining a game found on the real list server** is not tried. The list itself, play on a local network, and through a list server of our own, work.
