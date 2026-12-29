@@ -5,6 +5,7 @@
 - [x] **The Christmas Chronicles on Ubuntu.** `make wine-test` matches the original.
 - [x] **Every target.** `make targets`: Raspberry Pi, Windows, TV and browser match Ubuntu; Switch and macOS build.
 - [ ] **Real machines**, done by the owner: Raspberry Pi, webOS TV, Switch, a Mac.
+  On the TV also the USB stick, and Homebrew Channel linking it into the app's folder when the app does not see it (rooted TV).
 - [x] **Game controllers**, up to four: the games' own joystick support, and keys in the menus (decisions, section 4).
 - [x] **Network play** in JJ2 over TCP/IP: hosting, joining by address and finding a game on the local network
   (`make network-test`; decisions, section 4). Windows and Ubuntu play together.

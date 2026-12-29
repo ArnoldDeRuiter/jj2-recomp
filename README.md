@@ -50,6 +50,13 @@ supported: it patches the running program. `make unpack PACK=DIR` takes the game
 | `make browser-network-test` | a copy in Chrome plays with one outside it; about a minute |
 | `make targets` | every target; each one that runs here (Pi and TV under qemu, Windows under Wine, the browser in Chrome) must match Ubuntu; an hour or more |
 
+| Target | Checked with |
+|---|---|
+| Ubuntu | the original in Wine: the same pictures, and the sound to the byte |
+| Windows, browser | Ubuntu: byte for byte the same, in Wine and Chrome |
+| Raspberry Pi, webOS | Ubuntu: byte for byte the same, in an emulator |
+| macOS, Switch | builds |
+
 A game controller works from the start: A jumps, X or the right trigger shoots, B or the left trigger runs, Y takes the
 next weapon and Start pauses. A second controller can be chosen for another player under Controls.
 
@@ -88,7 +95,7 @@ Copy your game to a USB stick as the folder `jazz/jj2`. Saves go to `jazz/saves/
 
 webOS runs each app in a closed-off folder of its own (a jail), `/var/palm/jail/org.jazzrecompiled.jj2`. A stick that was plugged in
 after that folder was set up is empty for the app. When the app finds no game, it asks Homebrew Channel to link the stick into that folder, and
-looks again. That needs a rooted TV; it isn't tried on a TV yet. By hand, over SSH as root, with the app closed:
+looks again. That needs a rooted TV. By hand, over SSH as root, with the app closed:
 
     for m in /tmp/usb/*/*; do mkdir -p "/var/palm/jail/org.jazzrecompiled.jj2$m" && mount --bind "$m" "/var/palm/jail/org.jazzrecompiled.jj2$m"; done
 
