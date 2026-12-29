@@ -97,6 +97,7 @@ target_link_libraries(${id} PRIVATE gdi ${JAZZ_SDL} Threads::Threads m)
 
 if(JAZZ_TARGET STREQUAL "webos")
   target_compile_definitions(${id} PRIVATE TARGET_WEBOS=1)
+  target_link_libraries(${id} PRIVATE dl pthread)
   # On a 32-bit host a guest address is a host address: the program loads high, so the game's 0x400000 is free.
   set_target_properties(gen layer gdi ${id} PROPERTIES POSITION_INDEPENDENT_CODE ON)
   target_link_options(${id} PRIVATE -pie)
