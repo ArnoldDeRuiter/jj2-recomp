@@ -4,6 +4,7 @@
 #include "host.h"
 #include "program.h"
 #include "files.h"
+#include "menu.h"
 #include <SDL.h>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -49,7 +50,7 @@ static void check_program(const char *path)
 
 static void shown(void)
 {
-    if (hle_dd_flipping()) clock_flip();
+    if (hle_dd_flipping()) clock_flip(), extras_run();
     if (g_show) g_show();
     if (hle_dd_flipping()) script_frame();
 }
@@ -132,6 +133,7 @@ int main(int argc, char **argv)
     if (hle_screen_open(PROGRAM_TITLE, g_config.fullscreen, !g_config.window)) return 1;
     windows_screen_opened();
     pad_init();
+    menu_init();
     g_show = hle_dd_primary_hook;
     hle_dd_primary_hook = shown;
     clock_init();

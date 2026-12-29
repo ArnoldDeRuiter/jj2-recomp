@@ -1,0 +1,5 @@
+# The extras (F8) in the first level: Bilsy and a turtle from Christmas are put in front of Jazz, then the menu travels to a level that no other leads to.
+7000:esc,8500:esc,10000:esc,13000:enter,16000:enter,19000:enter,22000:enter,25000:enter,28000:enter,
+35000:f8,35200:shot,35400:right,35600:shot,35800:enter,36300:shot,37400:shot,
+37600:f8,37800:down,38000:down,38200:down,38400:down,38600:down,38800:enter,39600:shot,40400:shot,
+40600:f8,40800:left,41000:down,41200:shot,41400:enter,48000:shot,49500:film*200,49900:end

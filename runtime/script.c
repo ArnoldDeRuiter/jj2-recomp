@@ -16,7 +16,7 @@ static const struct { const char *name; int scan; uint8_t vk; } keys[] = {
         { "enter", 0x1C, 0x0D }, { "space", 0x39, 0x20 }, { "esc", 0x01, 0x1B }, { "up", 0xE048, 0x26 }, { "down", 0xE050, 0x28 },
         { "left", 0xE04B, 0x25 }, { "right", 0xE04D, 0x27 }, { "ctrl", 0x1D, 0x11 }, { "alt", 0x38, 0x12 }, { "tab", 0x0F, 0x09 },
         { "shift", 0x2A, 0x10 }, { "y", 0x15, 'Y' }, { "n", 0x31, 'N' }, { "p", 0x19, 'P' }, { "f1", 0x3B, 0x70 }, { "f2", 0x3C, 0x71 },
-        { "f3", 0x3D, 0x72 }, { "f10", 0x44, 0x79 }, { "1", 2, '1' }, { "2", 3, '2' }, { "3", 4, '3' }, { "4", 5, '4' } };
+        { "f3", 0x3D, 0x72 }, { "f8", 0x42, 0x77 }, { "f10", 0x44, 0x79 }, { "1", 2, '1' }, { "2", 3, '2' }, { "3", 4, '3' }, { "4", 5, '4' } };
 
 static void bad(const char *item) { fprintf(stderr, "script: bad item at %s\n", item); exit(2); }
 
@@ -91,6 +91,7 @@ void script_run(void)
     pad_script_run();
     for (; g_next < g_count && g_events[g_next].at + g_shift <= g_now; g_next++) {
         const Event *e = &g_events[g_next];
+        if (e->kind <= PRESS && menu_key(keys[e->value].vk, e->kind == PRESS)) continue;
         if (e->kind <= PRESS) hle_input_key(e->kind == PRESS, keys[e->value].vk, (uint32_t)keys[e->value].scan & 0x7Fu);
         else if (e->kind == SHOT) g_shots++;
         else if (e->kind == FILM) g_film_until = g_now + e->value * 1000ull;

@@ -22,6 +22,7 @@ void script_init(void);
 void script_run(void);
 void script_frame(void);
 void machine_exit(int code);
+static inline int menu_key(unsigned vk, int down) { (void)vk, (void)down; return 0; }      /* the original has no menu of extras */
 
 #define hle_ptr(address) ((void *)(uintptr_t)(address))
 #define hle_ticks_ms() ((uint32_t)(g_now / 1000u))

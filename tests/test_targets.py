@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every target has to play a game's test script with the same pictures and sound as Ubuntu, down to the byte.
 
-Usage: test_targets.py ID GAME_DIR [target ...]   builds in build-ID/TARGET, script tests/ID.txt
+Usage: test_targets.py ID GAME_DIR [target ...]   builds in build-ID/TARGET, script tests/ID.txt; ID+NAME plays tests/ID-NAME.txt
 Without build-ID/ubuntu, the pictures already in work/targets-ID/ubuntu are the reference.
 Emulators: qemu in the build container, Wine, and Chrome for wasm.
 """
@@ -64,9 +64,9 @@ def play(program, builds, target, game, script, work):
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    program, game = sys.argv[1], os.path.abspath(sys.argv[2])
-    builds, work = os.path.join(ROOT, 'build-' + program), os.path.join(ROOT, 'work', 'targets-' + program)
-    with open(os.path.join(ROOT, 'tests', program + '.txt'), encoding='utf-8') as f:
+    program, name, game = sys.argv[1].split('+')[0], sys.argv[1].replace('+', '-'), os.path.abspath(sys.argv[2])
+    builds, work = os.path.join(ROOT, 'build-' + program), os.path.join(ROOT, 'work', 'targets-' + name)
+    with open(os.path.join(ROOT, 'tests', name + '.txt'), encoding='utf-8') as f:
         script = ''.join(line.strip() for line in f if not line.startswith('#'))
     targets = [t for t in sys.argv[3:] or TARGETS if t != 'ubuntu']
     if os.path.isdir(os.path.join(builds, 'ubuntu')):

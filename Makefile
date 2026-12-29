@@ -53,6 +53,7 @@ targets:
 	for id in $(IDS); do \
 	  for t in $(TARGETS); do $(MAKE) --no-print-directory game ID=$$id TARGET=$$t ARGS='--headless --script 0:end' || exit 1; done; \
 	  python3 tests/test_targets.py $$id "$(GAMES)/$$id" || exit 1; done
+	python3 tests/test_targets.py jj2+extras "$(GAMES)/jj2"
 
 clean:
 	rm -rf $(addprefix build-,$(IDS))

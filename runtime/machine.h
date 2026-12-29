@@ -72,6 +72,9 @@ void script_init(void);
 void script_run(void);
 void script_frame(void);                     /* a flip: take the pictures that were asked for */
 
+/* menu.c: a Windows key code; nonzero: the menu of extras took it */
+int menu_key(unsigned vk, int down);
+
 /* pad_host.c: game controllers */
 void pad_init(void);
 void pad_pump(void);

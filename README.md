@@ -65,6 +65,9 @@ game asks yours first if `registry.txt` in its save folder has this line (for th
 
 In the browser all of this works too while the page comes from `scripts/serve.py`, which opens the connections for it.
 
+**F8**, in Jazz Jackrabbit 2, opens a menu of levels, bosses, creatures and items that the game holds but does not lead you to:
+[docs/menus.md](docs/menus.md).
+
 F11 switches to full screen. The program takes `--headless`, `--script`, `--shots`, `--audio`, `--date` and `--time`
 for tests: [docs/scripts.md](docs/scripts.md).
 
@@ -75,7 +78,7 @@ for tests: [docs/scripts.md](docs/scripts.md).
 - `scripts/`: lift, build, unpack, and a web server for the browser build
 - `tests/`: the test scripts and the comparisons; `tests/stand-in/` is a small Windows program of our own that GitHub plays on every
   target, since no game goes there
-- `docs/`: [decisions](docs/decisions.md), [census](docs/census.md), [tasks](docs/tasks.md)
+- `docs/`: [menus](docs/menus.md), [decisions](docs/decisions.md), [census](docs/census.md), [tasks](docs/tasks.md)
 
 ## Licence
 

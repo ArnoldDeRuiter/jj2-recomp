@@ -97,6 +97,21 @@ site can reach a server on this machine. What arrives is noted in the game's mem
 relay leaves TCP's bundling of small messages on, as the other targets do: with it off, two messages reached the guest in one
 piece and the 1998 code never answered.
 
+**Extras (F8).** `runtime/extras.c` holds the lists, `runtime/menu.c` draws them over a copy of the picture, so the game never sees the menu.
+
+- Both games are the same engine; the Christmas program's data lies 0xC0 lower, and three of its functions elsewhere. `programs[]`
+  knows them by the program's own name, so any other program has no menu.
+- A level opens as the cheat `jjnext` does it: the name of the next level, then the state that ends this one. Levels whose file
+  is missing are left out.
+- A thing is made as the cheat `jjbird` makes a bird: `add_object`, at a place before the player. A level loads only the sprites it
+  uses, so the missing set is loaded first. The game numbers each kind's pictures from where its set landed, and does so only at the
+  start of a level; the menu runs those two functions again. Without it most things were made but could not be seen.
+- A boss stands still until the player reaches its door in the level; the menu sets the same flag.
+- Left out, as the program holds only a shell of them: **Tweedle** and the butterfly (pictures, but their code ends after
+  the first step), the bees (an empty function), and the TNT power-up (no picture in the table). Six more numbers from the level
+  editor's list have no code at all: Bilsy at Christmas, the frog morph, the laser shield, most ammunition, automatic fire, and the spring on a cord.
+- `Arace2` (Spooky Sprint) is not in the list: its set of tiles does not come with the game, which then ends with an error of its own.
+
 **Other targets.** The games build for every target from the same `runtime/`; each target that runs here
 (Raspberry Pi and the TV under qemu, Windows under Wine, the browser in Chrome) must give the same pictures and sound as
 Ubuntu, byte for byte (`make targets`). What each needed:

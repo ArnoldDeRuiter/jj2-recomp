@@ -14,7 +14,7 @@ clock's: with a script the clock is virtual, so every run gives the same picture
 | `32000:pad=a*200` | Hold a controller's button: `a b x y lb rb lt rt ls rs back start up down left right`; `pad=2a` is the second controller. `make wine-test` gives the original the same controller |
 | `32000:end` | Stop |
 
-Keys: `enter space esc up down left right ctrl alt shift tab y n p f1 f2 f3 f10 1 2 3 4`. Leave Alt out of tests
+Keys: `enter space esc up down left right ctrl alt shift tab y n p f1 f2 f3 f8 f10 1 2 3 4`. Leave Alt out of tests
 compared with Wine: on Windows a lone Alt opens the window's menu (decisions, section 4).
 
 `--realtime` plays a script on the real clock, with window and sound, to try the live path. `--date YYYY-MM-DD` and
