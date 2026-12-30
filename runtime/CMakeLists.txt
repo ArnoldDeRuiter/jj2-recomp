@@ -109,8 +109,8 @@ if(JAZZ_TARGET STREQUAL "webos")
   target_compile_definitions(${id} PRIVATE TARGET_WEBOS=1)
   target_link_libraries(${id} PRIVATE dl pthread)
   # On a 32-bit host a guest address is a host address: the program loads high, so the game's 0x400000 is free.
-  set_target_properties(gen layer gdi ${id} PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  target_link_options(${id} PRIVATE -pie)
+  # Not -pie: that finds every register through a table.
+  target_link_options(${id} PRIVATE -no-pie -Wl,-Ttext-segment=0x60000000)
 endif()
 if(JAZZ_TARGET STREQUAL "windows")
   target_link_libraries(${id} PRIVATE ws2_32)
