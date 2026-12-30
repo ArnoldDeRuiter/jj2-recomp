@@ -95,6 +95,8 @@ Remote: arrows, OK chooses, channel up jumps, channel down shoots, and Back and 
 
 The package needs a TV with a 64-bit ARM processor. For an older one, add `-DWEBOS_CPU=cortex-a9` to the `scripts/recompile.sh webos` command.
 
+Your own icon and splash screen: [docs/webos-pictures.md](docs/webos-pictures.md).
+
 ### If the app doesn't see the stick
 
 webOS runs each app in a closed-off folder of its own (a jail), `/var/palm/jail/org.jazzrecompiled.jj2`. A stick that was plugged in
